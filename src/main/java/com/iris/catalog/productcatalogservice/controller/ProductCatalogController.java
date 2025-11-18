@@ -1,64 +1,54 @@
 package com.iris.catalog.productcatalogservice.controller;
 
-import com.iris.catalog.productcatalogservice.dto.ProductDto;
-import com.iris.catalog.productcatalogservice.entity.Product;
-import com.iris.catalog.productcatalogservice.repository.ProductRepository;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-import java.util.Optional;
+import com.iris.catalog.productcatalogservice.dto.ProductDto;
+import com.iris.catalog.productcatalogservice.service.ProductCatalogService;
 
 @RestController
 @RequestMapping("/products")
 public class ProductCatalogController {
 
-    @Autowired
-    private ProductRepository productRepository;
+	@Autowired
+	private ProductCatalogService productCatalog;
 
-    // GET /products – List all products
-    @GetMapping
-    public List<Product> getAllProducts() {
-        return productRepository.findAll();
-    }
+	@GetMapping
+	public List<ProductDto> getAllProducts() {
+		return productCatalog.getAllProducts();
+	}
 
-    // GET /products/{id} – Get product by ID
-    @GetMapping("/{id}")
-    public ResponseEntity<Product> getProductById(@PathVariable Long id) {
-        Optional<Product> product = productRepository.findById(id);
-        return product.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
-    }
+	@GetMapping("/{id}")
+	public ResponseEntity<ProductDto> getProductById(@PathVariable Long id) {
+		ProductDto product = productCatalog.getProductById(id);
+		return ResponseEntity.ok(product);
+	}
 
-    // POST /products – Add new product
-    @PostMapping
-    public Product createProduct(@RequestBody Product product) {
-        return productRepository.save(product);
-    }
+	@PostMapping
+	public ProductDto createProduct(@RequestBody ProductDto product) {
+		return productCatalog.createProduct(product);
+	}
 
-    // PUT /products/{id} – Update product
-    @PutMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody ProductDto updatedProduct) {
-        return productRepository.findById(id)
-                .map(product -> {
-                    product.setName(updatedProduct.getName());
-                    product.setDescription(updatedProduct.getDescription());
-                    product.setPrice(updatedProduct.getPrice());
-                    product.setQuantity(updatedProduct.getQuantity());
-                    product.setCategory(updatedProduct.getCategory());
-                    return ResponseEntity.ok(productRepository.save(product));
-                })
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
+	@PutMapping("/{id}")
+	public ResponseEntity<ProductDto> updateProduct(@PathVariable Long id, @RequestBody ProductDto updatedProduct) {
+		ProductDto updated = productCatalog.updateProduct(id, updatedProduct);
+		return ResponseEntity.ok(updated);
+	}
 
-    // DELETE /products/{id} – Delete product
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
-        if (productRepository.existsById(id)) {
-            productRepository.deleteById(id);
-            return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.notFound().build();
-        }
-    }
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Boolean> deleteProduct(@PathVariable Long id) {
+		boolean deleted = productCatalog.deleteProduct(id);
+		return ResponseEntity.ok(deleted);
+	}
+
 }

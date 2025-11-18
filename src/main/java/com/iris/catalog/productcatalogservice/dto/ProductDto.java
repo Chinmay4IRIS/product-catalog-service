@@ -3,12 +3,10 @@ package com.iris.catalog.productcatalogservice.dto;
 import java.math.BigDecimal;
 
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 
 @Data
 public class ProductDto {
-	 private Long id;
+		private Long id;
 	    private String name;
 	    private String description;
 	    private BigDecimal price;
